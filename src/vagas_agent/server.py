@@ -6,7 +6,7 @@ from fastmcp import FastMCP
 from fastmcp.exceptions import ToolError
 from fastmcp.skills.provider import SkillsDirectoryProvider
 
-from vagas_agent import dados, guest, respostas
+from vagas_agent import anexo, dados, guest, respostas
 from vagas_agent.config import REPO, Config, carregar
 from vagas_agent.sites import site_de
 from vagas_agent.tracker import Tracker, hash_conteudo
@@ -28,6 +28,16 @@ def criar_servidor(cfg: Config) -> FastMCP:
         desatualizado = pdf.exists() and tex.exists() and tex.stat().st_mtime > pdf.stat().st_mtime
         return {"ensaios_por_rodada": cfg.ensaios_por_rodada, "resume_pdf": str(pdf),
                 "resume_tex": str(tex), "resume_pdf_desatualizado": desatualizado}
+
+    @mcp.tool
+    def preparar_anexo() -> dict:
+        """Grava o script que anexa o resume.pdf no navegador (para browser_run_code_unsafe)."""
+        try:
+            caminho = anexo.gravar(cfg.resume_pdf, cfg.dados_dir / "anexo-curriculo.js")
+        except FileNotFoundError as e:
+            raise ToolError(str(e)) from e
+        return {"script": str(caminho), "arquivo": cfg.resume_pdf.name,
+                "bytes": cfg.resume_pdf.stat().st_size}
 
     @mcp.tool
     def vagas_vistas(ids: list[str]) -> list[str]:

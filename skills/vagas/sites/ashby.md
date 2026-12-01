@@ -4,7 +4,7 @@ Verificado em 30/11/2026 com OpenAI, "Applied AI Engineer - Tokyo" (`jobs.ashbyh
 
 - URL do formulário: `https://jobs.ashbyhq.com/<empresa>/<id>/application` (aba "Application" da vaga).
 - Páginas: uma só. Não exige conta.
-- Upload de currículo: há dois `input[type=file]`. O primeiro, sem rótulo, é o "Upload file" de autopreenchimento no topo. Use o segundo, rotulado "Resume" (obrigatório). Upload não testado.
+- Upload de currículo: há dois `input[type=file]`. O primeiro, sem rótulo, é o "Upload file" de autopreenchimento no topo. Use o segundo, rotulado "Resume" (obrigatório). Upload não testado neste site; use o caminho 3 de `formularios.md` (`__anexa` no `input[type=file]`).
 - Controles difíceis: perguntas de sim/não são **botões** "Yes" e "No", não radio. Localização é combobox "Start typing...": digite a cidade e clique na sugestão. Datas usam campo "Pick date...". Pode haver caixa "I confirm I have read the above." e checkboxes identificados só por id.
 - Captcha: reCAPTCHA Enterprise invisível. Se aparecer um desafio visível, pare e passe ao Julio.
 - Botão de envio: "Submit Application".

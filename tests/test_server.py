@@ -87,6 +87,15 @@ def test_configuracao(mcp):
     assert conf["ensaios_por_rodada"] == 5
 
 
+def test_preparar_anexo(mcp, cfg):
+    with pytest.raises(ToolError):
+        chamar(mcp, "preparar_anexo")
+    cfg.resume_pdf.write_bytes(b"%PDF-1.5")
+    r = chamar(mcp, "preparar_anexo")
+    assert r["bytes"] == 8 and r["arquivo"] == "resume.pdf"
+    assert "window.__anexa" in (cfg.dados_dir / "anexo-curriculo.js").read_text()
+
+
 def test_servidor_expoe_a_skill_vagas(mcp):
     async def _go():
         async with Client(mcp) as c:
