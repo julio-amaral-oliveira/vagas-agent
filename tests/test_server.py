@@ -123,3 +123,10 @@ def test_registrar_vagas_em_lote(mcp):
     assert r["registradas"] == ["20", "21"]
     assert "22" in r["erros"]
     assert chamar(mcp, "vagas_vistas", {"ids": ["20", "21", "22"]}) == ["20", "21"]
+
+
+def test_relatorio_do_mesmo_dia_vai_no_fim(mcp):
+    caminho = chamar(mcp, "salvar_relatorio", {"markdown": "# Rodada 1"})
+    chamar(mcp, "salvar_relatorio", {"markdown": "# Rodada 2"})
+    texto = open(caminho).read()
+    assert texto.index("# Rodada 1") < texto.index("# Rodada 2")

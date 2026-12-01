@@ -2,7 +2,7 @@
 
 ## Leitura da vaga
 
-Na página `https://www.linkedin.com/jobs/view/<id>/`, rode com `browser_evaluate`. Testado em 01/12/2026.
+Na página `https://www.linkedin.com/jobs/view/<id>/`, rode com `browser_evaluate`. `publicada` ("4 days ago") serve para o A3 e para a nota. Testado em 01/12/2026.
 
 ```js
 async () => {
@@ -12,6 +12,7 @@ async () => {
   if (mais) { mais.click(); await new Promise(r => setTimeout(r, 800)); }
   const txt = main.innerText;
   const linhas = txt.slice(0, 800).split('\n').map(s => s.trim()).filter(Boolean);
+  const topo = (linhas[2] || '').split(' · ');
   const modo = linhas.find(s => /^(Remote|Hybrid|On-site|Remoto|Híbrido|Presencial)$/i.test(s)) || '';
   const easy = document.querySelector('[aria-label*="Easy Apply"], [aria-label*="Candidatura simplificada"]');
   const ext = document.querySelector('[aria-label*="company website"], [aria-label*="site da empresa"]');
@@ -19,9 +20,9 @@ async () => {
   if (ext && ext.href) { try { link = new URL(ext.href).searchParams.get('url') || ext.href; } catch (e) { link = ext.href; } }
   const i = txt.search(/About the job|Sobre a vaga/);
   let desc = i >= 0 ? txt.slice(i) : '';
-  const fim = desc.search(/\n(About the company|Sobre a empresa|Set alert for similar jobs|Criar alerta)/);
+  const fim = desc.search(/\n(About the company|Sobre a empresa|Set alert for similar jobs|Criar alerta|Job search smarter with Premium|Pesquise vagas com o Premium)/);
   if (fim > 0) desc = desc.slice(0, fim);
-  return { empresa: linhas[0], titulo: linhas[1], local: (linhas[2] || '').split(' · ')[0], modo,
+  return { empresa: linhas[0], titulo: linhas[1], local: topo[0] || '', publicada: topo.find(s => /ago|atrás|Reposted|Republicad/i.test(s)) || '', modo,
     candidatura: easy ? 'easy_apply' : ext ? 'externo' : '', link_externo: link,
     fechada: /No longer accepting|Não aceita mais/i.test(txt), descricao: desc.replace(/\n+/g, ' ') };
 }

@@ -73,7 +73,12 @@ def criar_servidor(cfg: Config) -> FastMCP:
 
     @mcp.tool
     def registrar_vagas(vagas: list[dict]) -> dict:
-        """Registra várias vagas de uma vez. Cada item tem os mesmos campos de registrar_vaga."""
+        """Registra várias vagas de uma vez. Devolve as registradas e os erros por id.
+
+        Cada item: id, link e status obrigatórios (status: rejeitada, na_fila, manual...);
+        opcionais empresa, titulo, modo, local, salario, nota, motivo, descricao, site_candidatura.
+        motivo guarda a evidência da nota ou o código da rejeição; descricao só gera o hash do A1.
+        """
         ok, erros = [], {}
         for v in vagas:
             try:
@@ -204,9 +209,11 @@ def criar_servidor(cfg: Config) -> FastMCP:
 
     @mcp.tool
     def salvar_relatorio(markdown: str) -> str:
-        """Grava o relatório da rodada em dados/relatorios/<data>.md."""
+        """Grava o relatório da rodada em dados/relatorios/<data>.md. Rodada do mesmo dia vai no fim."""
         cfg.relatorios_dir.mkdir(parents=True, exist_ok=True)
         destino = cfg.relatorios_dir / f"{dt.date.today().isoformat()}.md"
+        if destino.exists() and destino.read_text().strip():
+            markdown = destino.read_text().rstrip() + "\n\n---\n\n" + markdown
         destino.write_text(markdown)
         return str(destino)
 

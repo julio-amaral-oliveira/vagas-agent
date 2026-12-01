@@ -26,8 +26,11 @@ async () => {
   const jobs = new Map();
   document.querySelectorAll(sel).forEach(card => {
     const id = card.getAttribute('componentkey').replace('job-card-component-ref-', '');
-    const t = card.innerText.split('\n').map(s => s.trim()).filter(Boolean);
-    if (/^\d+$/.test(id)) jobs.set(id, { id, title: t[0] || '', company: t[1] || '', location: t[2] || '', extra: t.slice(3, 8).join(' | ') });
+    let t = card.innerText.split('\n').map(s => s.trim().replace(/\s*\(Verified job\)$/, '')).filter(Boolean);
+    t = t.filter((s, i) => i === 0 || s !== t[i - 1]);
+    const location = t.find(s => /\((Remote|Hybrid|On-site)\)$/.test(s)) || t[2] || '';
+    if (/^\d+$/.test(id)) jobs.set(id, { id, title: t[0] || '', company: t[1] || '', location,
+      easy_apply: /Easy Apply|Candidatura simplificada/.test(card.innerText) });
   });
   return [...jobs.values()];
 }
@@ -51,7 +54,7 @@ Se a página logada falhar sem tripwire (seletor sumiu, descrição vazia), use 
 
 Link de candidatura: `candidatura="easy_apply"` usa `https://www.linkedin.com/jobs/view/<id>/`. `candidatura="externo"` com `link_externo` preenchido passa por `checar_site`. Com `link_externo` vazio, o LinkedIn escondeu o link atrás de um botão: registre `site_candidatura` vazio e anote "link externo atrás de botão" no `motivo`.
 
-Registre as vagas com `registrar_vagas`, em lotes de até 20: rejeitadas com `status="rejeitada"` e o código no `motivo`; aprovadas no filtro com `status="na_fila"`, `nota`, `descricao` e `site_candidatura` (o nome devolvido por `checar_site`, ou vazio).
+Registre as vagas com `registrar_vagas`, em lotes de até 20. Cada item precisa de `id`, `link` (sempre `https://www.linkedin.com/jobs/view/<id>/`) e `status`; preencha também `empresa`, `titulo`, `modo` e `local` do script de leitura. A evidência da nota e o código da rejeição vão em `motivo`, para rejeitadas e para `na_fila`. `descricao` recebe a descrição inteira, que vira o hash do A1, e não é guardada: rejeitadas com `status="rejeitada"` e o código no `motivo`; aprovadas no filtro com `status="na_fila"`, `nota`, `descricao` e `site_candidatura` (o nome devolvido por `checar_site`, ou vazio).
 
 Pronto quando cada candidato tem linha no tracker (`registrar_vagas` sem `erros`) e cada rejeitada tem motivo. Vaga cuja descrição não abre é pulada e anotada, nunca avaliada só pelo título.
 

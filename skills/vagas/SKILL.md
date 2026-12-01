@@ -37,6 +37,7 @@ Aja como uma pessoa lendo: uma página por vez, de 20 a 60 segundos entre págin
 ## Guarda-corpos
 
 - Só digite em sites da lista fechada (`checar_site` devolve `permitido: true`).
+- Escolha opções e avance páginas sempre por clique. Enter dentro de um formulário pode enviá-lo, então nunca use `browser_press_key` com Enter nem `submit: true` no `browser_type` em página de candidatura.
 - Só clique em Enviar no ramo de envio, para vagas com `aprovar_ensaio` feito, e depois de `conferir_formulario` devolver `pode_enviar: true`.
 - `aprovar_ensaio` só roda quando o Julio aprovar aquela vaga na conversa atual.
 - Afirme só o que está no `resume.tex` ou nos Dados pessoais. Habilidade ou tempo de experiência que não está lá nunca é digitado.

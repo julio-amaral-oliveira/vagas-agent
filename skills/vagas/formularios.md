@@ -21,4 +21,5 @@ Regras:
 - Caixas de consentimento: marque só as obrigatórias (LGPD, política de privacidade). Deixe desmarcadas as de marketing e newsletter. Registre cada caixa como campo, com valor "marcado" ou "desmarcado".
 - Vaga internacional (empregador fora do Brasil, salário em USD, anúncio só em inglês): use a pretensão em USD.
 - Campo opcional sem resposta conhecida: deixe em branco e registre com `valor: ""` e origem `dados`. Só campo obrigatório vira `sem_resposta`.
+- O valor gravado é o que aparece na tela depois de preencher. Se um campo não aceitou o valor (combobox que não fixou a opção, texto misturado como "BBrazil"), grave `valor: null` com origem `sem_resposta` e registre a pergunta pendente.
 - Cada campo vira um item em `salvar_ensaio`: `{"rotulo": <rótulo como aparece na tela>, "valor": <texto>, "origem": <origem>, "opcoes": [<opções, se for escolha>]}`.
