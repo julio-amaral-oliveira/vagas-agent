@@ -1,0 +1,26 @@
+[project]
+name = "vagas-agent"
+version = "0.1.0"
+description = "Agente de candidatura a vagas: busca, ensaio, revisão e envio."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "fastmcp>=4.2.6",
+    "python-dotenv>=1.2.4",
+]
+
+[project.scripts]
+vagas-agent = "vagas_agent.server:main"
+
+[build-system]
+requires = ["uv_build>=0.13.6,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

@@ -1,0 +1,3 @@
+# O agente preenche os formulários, sem mapeamento fixo de campos
+
+Os formulários de candidatura são preenchidos pelo modelo do harness, que lê a página pelo Playwright MCP e deduz cada campo a partir dos Dados pessoais e do currículo. Não existe tabela de seletores ou de rótulos por site. A alternativa era um script Playwright determinístico por site, mais barato e previsível, mas que exige mapear cada formulário e quebra quando o site muda. Os arquivos em `skills/vagas/sites/` guardam só as manhas de cada site (upload, dropdowns customizados, tela de confirmação). O controle de erro fica no ensaio e na revisão: o Julio aprova o arquivo de respostas antes do envio, e o envio aborta se aparecer um campo que não está no arquivo aprovado.

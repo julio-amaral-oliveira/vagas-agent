@@ -1,0 +1,15 @@
+# vagas-agent
+
+Agente que busca vagas de AI Engineer no LinkedIn, faz o ensaio do formulário das melhores e envia só o que você aprovar na revisão. Funciona em Claude Code, Codex, opencode e Hermes.
+
+## Instalação
+
+1. Instale a extensão Playwright MCP Bridge no Chrome e deixe o Chrome aberto, logado no LinkedIn.
+2. `uv sync`
+3. `cp .env.example .env` e ajuste se quiser.
+4. Coloque em `dados/`: `dados-pessoais.md`, `resume.tex`, `resume.pdf`. A pasta não é versionada.
+5. `uv run python scripts/install.py`
+
+## Uso
+
+No chat do harness: "roda as vagas" (rodada), "mostra os ensaios" (revisão), "envia a 2" (envio).
