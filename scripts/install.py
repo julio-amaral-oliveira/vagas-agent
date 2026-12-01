@@ -76,10 +76,11 @@ def ligar_skill(dry: bool) -> None:
 
 
 def claude(dry: bool) -> None:
-    rodar(["claude", "mcp", "add", "-s", "user", "vagas", "--", *VAGAS_CMD], dry)
-    rodar(["claude", "mcp", "remove", "-s", "user", "playwright"], dry)
-    env = [a for par in ENV_ARGS for a in ("-e", par)]
-    rodar(["claude", "mcp", "add", "-s", "user", *env, "playwright", "--", *PLAYWRIGHT_CMD], dry)
+    # -e é variádico no claude: o nome do servidor vem antes dele.
+    for nome, cmd, env in (("vagas", VAGAS_CMD, []), ("playwright", PLAYWRIGHT_CMD, ENV_ARGS)):
+        rodar(["claude", "mcp", "remove", "-s", "user", nome], dry)
+        opcoes = [a for par in env for a in ("-e", par)]
+        rodar(["claude", "mcp", "add", "-s", "user", nome, *opcoes, "--", *cmd], dry)
 
 
 def codex(dry: bool) -> None:
@@ -104,12 +105,11 @@ def opencode(dry: bool) -> None:
 
 
 def hermes(dry: bool) -> None:
-    # O hermes pergunta "Enable all N tools? [Y/n/select]"; respondemos Y.
-    rodar(["hermes", "mcp", "add", "vagas", "--command", VAGAS_CMD[0], "--args", *VAGAS_CMD[1:]], dry, "Y\n")
-    rodar(["hermes", "mcp", "remove", "playwright"], dry, "y\n")
-    env = ["--env", *ENV_ARGS] if ENV_ARGS else []
-    rodar(["hermes", "mcp", "add", "playwright", "--command", PLAYWRIGHT_CMD[0], *env,
-           "--args", *PLAYWRIGHT_CMD[1:]], dry, "Y\n")
+    # Removemos antes para o hermes só perguntar "Enable all N tools? [Y/n/select]".
+    for nome, cmd, env in (("vagas", VAGAS_CMD, []), ("playwright", PLAYWRIGHT_CMD, ENV_ARGS)):
+        rodar(["hermes", "mcp", "remove", nome], dry, "y\n")
+        opcoes = ["--env", *env] if env else []
+        rodar(["hermes", "mcp", "add", nome, "--command", cmd[0], *opcoes, "--args", *cmd[1:]], dry, "Y\n")
 
 
 def main() -> None:
