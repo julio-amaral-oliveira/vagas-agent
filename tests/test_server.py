@@ -85,3 +85,21 @@ def test_resposta_padrao_e_pergunta_pendente(mcp, cfg):
 def test_configuracao(mcp):
     conf = chamar(mcp, "configuracao")
     assert conf["ensaios_por_rodada"] == 5
+
+
+def test_servidor_expoe_a_skill_vagas(mcp):
+    async def _go():
+        async with Client(mcp) as c:
+            recursos = await c.list_resources()
+            return [str(r.uri) for r in recursos]
+    uris = asyncio.run(_go())
+    assert any("vagas" in u and "SKILL.md" in u for u in uris)
+
+
+def test_skills_list_devolve_vagas(mcp):
+    from fastmcp.skills.client import SkillsClientExtension
+
+    async def _go():
+        async with Client(mcp, extensions=[SkillsClientExtension()]) as c:
+            return [s.frontmatter.name for s in await c.list_skills()]
+    assert "vagas" in asyncio.run(_go())

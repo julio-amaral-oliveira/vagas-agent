@@ -4,6 +4,7 @@ import datetime as dt
 
 from fastmcp import FastMCP
 from fastmcp.exceptions import ToolError
+from fastmcp.skills.provider import SkillsDirectoryProvider
 
 from vagas_agent import dados, guest, respostas
 from vagas_agent.config import REPO, Config, carregar
@@ -16,6 +17,8 @@ SKILLS_DIR = REPO / "skills"
 def criar_servidor(cfg: Config) -> FastMCP:
     mcp = FastMCP("vagas", instructions=(
         "Estado e regras do vagas-agent. O fluxo está na skill 'vagas': leia o SKILL.md antes de usar."))
+    # Serve skills/vagas por Skills over MCP (SEP-2640); o provedor registra a extensão sozinho.
+    mcp.add_provider(SkillsDirectoryProvider([SKILLS_DIR]))
     tracker = Tracker(cfg.tracker_db)
 
     @mcp.tool

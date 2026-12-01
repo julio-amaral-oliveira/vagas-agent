@@ -13,3 +13,4 @@ Agente que busca vagas de AI Engineer no LinkedIn, faz o ensaio do formulário d
 ## Uso
 
 No chat do harness: "roda as vagas" (rodada), "mostra os ensaios" (revisão), "envia a 2" (envio).
+- Skills over MCP: o servidor serve `skills/vagas` pela extensão `io.modelcontextprotocol/skills` (FastMCP 4.2.6). Harnesses sem suporte recebem a skill como pasta pelo `scripts/install.py`.
