@@ -442,7 +442,7 @@ def _checar_status(status: str) -> None:
 class Tracker:
     def __init__(self, path: Path):
         path.parent.mkdir(parents=True, exist_ok=True)
-        self._con = sqlite3.connect(path)
+        self._con = sqlite3.connect(path, check_same_thread=False)  # FastMCP chama ferramentas em threads
         self._con.row_factory = sqlite3.Row
         self._con.execute(SCHEMA)
         self._con.commit()
