@@ -22,6 +22,25 @@ def _bin(nome: str) -> str:
 
 VAGAS_CMD = [_bin("uv"), "--directory", str(REPO), "run", "vagas-agent"]
 PLAYWRIGHT_CMD = [_bin("npx"), "-y", "@playwright/mcp@latest", "--extension"]
+TOKEN_VAR = "PLAYWRIGHT_MCP_EXTENSION_TOKEN"
+
+
+def ler_env() -> dict[str, str]:
+    arquivo = REPO / ".env"
+    if not arquivo.exists():
+        return {}
+    valores = {}
+    for linha in arquivo.read_text().splitlines():
+        linha = linha.strip()
+        if linha and not linha.startswith("#") and "=" in linha:
+            chave, valor = linha.split("=", 1)
+            valores[chave.strip()] = valor.strip().strip('"').strip("'")
+    return valores
+
+
+TOKEN = ler_env().get(TOKEN_VAR, "")
+PLAYWRIGHT_ENV = {TOKEN_VAR: TOKEN} if TOKEN else {}
+ENV_ARGS = [f"{k}={v}" for k, v in PLAYWRIGHT_ENV.items()]
 
 PASTAS_DE_SKILL = {
     "agents": HOME / ".agents" / "skills",
@@ -35,7 +54,7 @@ CONFIGS_OPENCODE = [HOME / ".config" / "opencode" / "opencode.json",
 
 
 def rodar(cmd: list[str], dry: bool, entrada: str | None = None) -> None:
-    print("$", " ".join(cmd))
+    print("$", " ".join(c.replace(TOKEN, "***") if TOKEN else c for c in cmd))
     if not dry:
         subprocess.run(cmd, check=False, input=entrada, text=True)
 
@@ -58,12 +77,15 @@ def ligar_skill(dry: bool) -> None:
 
 def claude(dry: bool) -> None:
     rodar(["claude", "mcp", "add", "-s", "user", "vagas", "--", *VAGAS_CMD], dry)
-    rodar(["claude", "mcp", "add", "-s", "user", "playwright", "--", *PLAYWRIGHT_CMD], dry)
+    rodar(["claude", "mcp", "remove", "-s", "user", "playwright"], dry)
+    env = [a for par in ENV_ARGS for a in ("-e", par)]
+    rodar(["claude", "mcp", "add", "-s", "user", *env, "playwright", "--", *PLAYWRIGHT_CMD], dry)
 
 
 def codex(dry: bool) -> None:
     rodar(["codex", "mcp", "add", "vagas", "--", *VAGAS_CMD], dry)
-    rodar(["codex", "mcp", "add", "playwright", "--", *PLAYWRIGHT_CMD], dry)
+    env = [a for par in ENV_ARGS for a in ("--env", par)]
+    rodar(["codex", "mcp", "add", "playwright", *env, "--", *PLAYWRIGHT_CMD], dry)
 
 
 def opencode(dry: bool) -> None:
@@ -74,6 +96,8 @@ def opencode(dry: bool) -> None:
         mcp = dados.setdefault("mcp", {})
         mcp["vagas"] = {"type": "local", "command": VAGAS_CMD, "enabled": True}
         mcp["playwright"] = {"type": "local", "command": PLAYWRIGHT_CMD, "enabled": True}
+        if PLAYWRIGHT_ENV:
+            mcp["playwright"]["environment"] = PLAYWRIGHT_ENV
         print(f"opencode -> {config}")
         if not dry:
             config.write_text(json.dumps(dados, indent=2, ensure_ascii=False) + "\n")
@@ -82,13 +106,18 @@ def opencode(dry: bool) -> None:
 def hermes(dry: bool) -> None:
     # O hermes pergunta "Enable all N tools? [Y/n/select]"; respondemos Y.
     rodar(["hermes", "mcp", "add", "vagas", "--command", VAGAS_CMD[0], "--args", *VAGAS_CMD[1:]], dry, "Y\n")
-    rodar(["hermes", "mcp", "add", "playwright", "--command", PLAYWRIGHT_CMD[0], "--args", *PLAYWRIGHT_CMD[1:]], dry, "Y\n")
+    rodar(["hermes", "mcp", "remove", "playwright"], dry, "y\n")
+    env = ["--env", *ENV_ARGS] if ENV_ARGS else []
+    rodar(["hermes", "mcp", "add", "playwright", "--command", PLAYWRIGHT_CMD[0], *env,
+           "--args", *PLAYWRIGHT_CMD[1:]], dry, "Y\n")
 
 
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
+    if not TOKEN:
+        print(f"aviso: {TOKEN_VAR} não está no .env; a extensão vai pedir aprovação a cada conexão")
     ligar_skill(args.dry_run)
     for nome, fn in {"claude": claude, "codex": codex, "opencode": opencode, "hermes": hermes}.items():
         if shutil.which(nome):
