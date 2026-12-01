@@ -3,3 +3,4 @@ dados/
 .venv/
 __pycache__/
 *.pyc
+.playwright-mcp/
