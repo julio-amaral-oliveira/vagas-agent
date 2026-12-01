@@ -12,25 +12,27 @@ Pronto quando a sessão está confirmada. Falha é tripwire.
 
 ## 2. Coleta
 
-Busque cada consulta em Remoto (`f_WT=2`) e Híbrido Campinas (`f_WT=3`, `location=Campinas`), mid-senior (`f_E=4`), última semana (`f_TPR=r604800`), mais recentes (`sortBy=DD`): `AI Engineer`, `LLM Engineer`, `GenAI`, `Agentic`, `Engenheiro de IA`, `ML Engineer`, `MLOps`, `Desenvolvedor Python IA`.
+Consultas: `AI Engineer`, `LLM Engineer`, `GenAI`, `Agentic`, `Engenheiro de IA`, `ML Engineer`, `MLOps`, `Desenvolvedor Python IA`.
 
-URL: `https://www.linkedin.com/jobs/search/?keywords=<consulta>&location=Brazil&f_WT=2&f_E=4&f_TPR=r604800&sortBy=DD` (troque os parâmetros para o híbrido). Leia no máximo 3 páginas por consulta (`&start=25`, `&start=50`). Em cada página, rode com `browser_evaluate`:
+URL: `https://www.linkedin.com/jobs/search-results/?keywords=<consulta>&geoId=106057199&f_TPR=r604800` (Brasil, última semana). Leia no máximo 3 páginas por consulta (`&start=25`, `&start=50`). A busca do LinkedIn (verificada em 30/11/2026) descarta `f_WT`, `f_E`, `sortBy` e `location`: não adianta mandá-los. Remoto e híbrido em Campinas saem do campo `location` de cada card, que termina em `(Remote)`, `(Hybrid)` ou `(On-site)`; senioridade sai da descrição no passo 3. Em cada página, rode com `browser_evaluate`:
 
 ```js
 async () => {
-  const first = document.querySelector('[data-occludable-job-id], [data-job-id]');
-  let list = first;
+  const sel = 'div[role=button][componentkey^="job-card-component-ref-"]';
+  let list = document.querySelector(sel);
   while (list && list.scrollHeight <= list.clientHeight + 10) list = list.parentElement;
-  for (let i = 0; i < 12; i++) { (list || window).scrollBy(0, 600); await new Promise(r => setTimeout(r, 400)); }
+  for (let i = 0; i < 15; i++) { (list || window).scrollBy(0, 700); await new Promise(r => setTimeout(r, 400)); }
   const jobs = new Map();
-  document.querySelectorAll('[data-occludable-job-id], [data-job-id]').forEach(card => {
-    const id = card.getAttribute('data-occludable-job-id') || card.getAttribute('data-job-id');
+  document.querySelectorAll(sel).forEach(card => {
+    const id = card.getAttribute('componentkey').replace('job-card-component-ref-', '');
     const t = card.innerText.split('\n').map(s => s.trim()).filter(Boolean);
-    if (id && /^\d+$/.test(id)) jobs.set(id, { id, title: t[0] || '', company: t[1] || '', extra: t.slice(2, 6).join(' | ') });
+    if (/^\d+$/.test(id)) jobs.set(id, { id, title: t[0] || '', company: t[1] || '', location: t[2] || '', extra: t.slice(3, 8).join(' | ') });
   });
   return [...jobs.values()];
 }
 ```
+
+Ainda no card, aplique o A5: descarte o que não for `(Remote)` nem `Campinas` com `(Hybrid)`. Card sem modo no local passa para o passo 3.
 
 Se a busca logada falhar sem tripwire (página vazia, seletor sumiu), use `buscar_guest` com as mesmas consultas e filtre remoto e senioridade pelo texto no passo 3.
 
