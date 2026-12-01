@@ -6,7 +6,7 @@ from fastmcp import FastMCP
 from fastmcp.exceptions import ToolError
 from fastmcp.skills.provider import SkillsDirectoryProvider
 
-from vagas_agent import anexo, dados, guest, respostas
+from vagas_agent import anexo, dados, guest, processos, respostas
 from vagas_agent.config import REPO, Config, carregar
 from vagas_agent.sites import site_de
 from vagas_agent.tracker import Tracker, hash_conteudo
@@ -49,21 +49,39 @@ def criar_servidor(cfg: Config) -> FastMCP:
         """Id de uma vaga já vista com o mesmo conteúdo, ou nada (filtro A1)."""
         return tracker.id_por_hash(hash_conteudo(titulo, empresa, descricao))
 
+    def _registrar(id: str, link: str, status: str, empresa: str = "", titulo: str = "",
+                   modo: str = "", local: str = "", salario: str = "", nota: int | None = None,
+                   motivo: str = "", descricao: str = "", site_candidatura: str = "") -> None:
+        tracker.registrar({
+            "id": id, "link": link, "status": status, "empresa": empresa, "titulo": titulo,
+            "modo": modo, "local": local, "salario": salario, "nota": nota, "motivo": motivo,
+            "hash_conteudo": hash_conteudo(titulo, empresa, descricao) if descricao else "",
+            "site_candidatura": site_candidatura,
+        })
+
     @mcp.tool
     def registrar_vaga(id: str, link: str, status: str, empresa: str = "", titulo: str = "",
                        modo: str = "", local: str = "", salario: str = "", nota: int | None = None,
                        motivo: str = "", descricao: str = "", site_candidatura: str = "") -> str:
         """Cria ou atualiza a linha da vaga no tracker."""
         try:
-            tracker.registrar({
-                "id": id, "link": link, "status": status, "empresa": empresa, "titulo": titulo,
-                "modo": modo, "local": local, "salario": salario, "nota": nota, "motivo": motivo,
-                "hash_conteudo": hash_conteudo(titulo, empresa, descricao) if descricao else "",
-                "site_candidatura": site_candidatura,
-            })
+            _registrar(id, link, status, empresa, titulo, modo, local, salario, nota, motivo,
+                       descricao, site_candidatura)
         except ValueError as e:
             raise ToolError(str(e)) from e
         return f"vaga {id} registrada como {status}"
+
+    @mcp.tool
+    def registrar_vagas(vagas: list[dict]) -> dict:
+        """Registra várias vagas de uma vez. Cada item tem os mesmos campos de registrar_vaga."""
+        ok, erros = [], {}
+        for v in vagas:
+            try:
+                _registrar(**v)
+                ok.append(v["id"])
+            except (TypeError, ValueError, KeyError) as e:
+                erros[str(v.get("id", "?"))] = str(e)
+        return {"registradas": ok, "erros": erros}
 
     @mcp.tool
     def atualizar_vaga(id: str, status: str, motivo: str = "") -> str:
@@ -177,6 +195,12 @@ def criar_servidor(cfg: Config) -> FastMCP:
                      pages: int = 3) -> list[dict]:
         """Busca pública do LinkedIn (plano B). Só honra f_TPR; filtre remoto e senioridade depois."""
         return guest.buscar(keywords, location, f_tpr, pages)
+
+    @mcp.tool
+    def checar_playwright() -> dict:
+        """Processos do Playwright MCP --extension. Mais de um trava a extensão: pare e avise."""
+        lista = processos.playwright_extensao()
+        return {"processos": lista, "ok": len(lista) <= 1}
 
     @mcp.tool
     def salvar_relatorio(markdown: str) -> str:

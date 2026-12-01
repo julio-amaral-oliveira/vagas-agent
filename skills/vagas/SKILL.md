@@ -28,11 +28,11 @@ Um tripwire encerra o ramo na hora. Escreva o que aconteceu no relatório (rodad
 - O LinkedIn mostra checkpoint, CAPTCHA, "atividade incomum", pedido de senha ou a sessão deslogada.
 - Uma página 429 ou "too many requests".
 - Um formulário pede para criar conta ou digitar senha.
-- O Playwright MCP não responde ou não acha o Chrome.
+- O Playwright MCP não responde ou não acha o Chrome, ou `checar_playwright` devolve `ok: false`.
 
 ## Ritmo
 
-Aja como uma pessoa lendo: uma página por vez, de 20 a 60 segundos entre páginas do LinkedIn. Uma rodada por dia.
+Aja como uma pessoa lendo: uma página por vez, de 20 a 60 segundos entre páginas logadas do LinkedIn. `buscar_guest` e o script de plano B do `linkedin.md` já fazem a própria pausa. Uma rodada por dia.
 
 ## Guarda-corpos
 

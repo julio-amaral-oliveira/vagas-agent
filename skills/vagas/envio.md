@@ -1,6 +1,6 @@
 # Envio
 
-Para cada vaga pedida, uma por vez, com o ritmo do SKILL.md.
+Para cada vaga pedida, uma por vez, com o ritmo do SKILL.md. Antes da primeira, `checar_playwright`: `ok: false` é tripwire.
 
 1. `listar_vagas(status="aprovada")`. Vaga pedida que não está ali: avise e pule.
 2. `configuracao`: se `resume_pdf_desatualizado`, pare tudo e peça para recompilar o currículo.

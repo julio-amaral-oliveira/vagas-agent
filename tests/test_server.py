@@ -112,3 +112,14 @@ def test_skills_list_devolve_vagas(mcp):
         async with Client(mcp, extensions=[SkillsClientExtension()]) as c:
             return [s.frontmatter.name for s in await c.list_skills()]
     assert "vagas" in asyncio.run(_go())
+
+
+def test_registrar_vagas_em_lote(mcp):
+    r = chamar(mcp, "registrar_vagas", {"vagas": [
+        {"id": "20", "link": "https://www.linkedin.com/jobs/view/20/", "status": "rejeitada", "motivo": "A5"},
+        {"id": "21", "link": "https://www.linkedin.com/jobs/view/21/", "status": "na_fila", "nota": 70},
+        {"id": "22", "link": "https://www.linkedin.com/jobs/view/22/", "status": "inventado"},
+    ]})
+    assert r["registradas"] == ["20", "21"]
+    assert "22" in r["erros"]
+    assert chamar(mcp, "vagas_vistas", {"ids": ["20", "21", "22"]}) == ["20", "21"]

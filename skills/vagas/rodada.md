@@ -6,6 +6,7 @@ Cinco passos. Cada um termina no seu critério de pronto.
 
 - `configuracao`: guarde `ensaios_por_rodada`. Se `resume_pdf_desatualizado` for true, escreva "recompilar o currículo" no relatório; os ensaios seguem, o envio espera o PDF novo.
 - `ler_dados_pessoais`: guarde o texto para os ensaios.
+- `checar_playwright`: se `ok` for false, há mais de um Playwright MCP disputando a extensão e o navegador vai travar. É tripwire: mostre os `pid` e o `inicio` de cada processo e peça ao Julio para rodar `pkill -f "playwright-mcp --extension"` e reconectar a extensão.
 - `browser_navigate` para `https://www.linkedin.com/feed/` e `browser_snapshot`: confirme que está logado.
 
 Pronto quando a sessão está confirmada. Falha é tripwire.
@@ -42,19 +43,24 @@ Pronto quando cada id novo é candidato.
 
 ## 3. Filtro e nota
 
-Aplique a Stage A de [rubrica.md](rubrica.md), do mais barato para o mais caro: A1 a A4 pelo card. Para os que sobrarem, abra `https://www.linkedin.com/jobs/view/<id>/`, expanda "Exibir mais" / "See more" e leia a descrição inteira. Rode `checar_duplicata` com título, empresa e descrição. Aplique o resto da Stage A e dê a nota da Stage B, anotando a evidência de cada componente.
+Aplique a Stage A de [rubrica.md](rubrica.md), do mais barato para o mais caro: A1 a A4 pelo card. Para os que sobrarem, abra `https://www.linkedin.com/jobs/view/<id>/` e rode o script de leitura de [sites/linkedin.md](sites/linkedin.md). Ele devolve empresa, título, local, modo, tipo de candidatura, link externo, se está fechada e a descrição inteira, numa chamada só e sem `browser_snapshot`. Espere de 20 a 60 segundos entre vagas. Rode `checar_duplicata` com título, empresa e descrição. Aplique o resto da Stage A e dê a nota da Stage B, anotando a evidência de cada componente.
 
-Descubra o link de candidatura: Easy Apply é `https://www.linkedin.com/jobs/view/<id>/`; para "Candidatar-se" externo, leia o `href` do botão com `browser_evaluate` (sem clicar) e passe por `checar_site`.
+O `modo` do script é o selo da página que o A5 manda ler.
 
-Registre toda vaga com `registrar_vaga`: rejeitadas com `status="rejeitada"` e o código no `motivo`; aprovadas no filtro com `status="na_fila"`, `nota`, `descricao` e `site_candidatura` (o nome devolvido por `checar_site`, ou vazio).
+Se a página logada falhar sem tripwire (seletor sumiu, descrição vazia), use o script de plano B de [sites/linkedin.md](sites/linkedin.md) com os ids que faltam. Ele lê o endpoint público, que não traz o selo Remote/Hybrid: decida o A5 só pela descrição.
 
-Pronto quando cada candidato tem linha no tracker e cada rejeitada tem motivo. Vaga cuja descrição não abre é pulada e anotada, nunca avaliada só pelo título.
+Link de candidatura: `candidatura="easy_apply"` usa `https://www.linkedin.com/jobs/view/<id>/`. `candidatura="externo"` com `link_externo` preenchido passa por `checar_site`. Com `link_externo` vazio, o LinkedIn escondeu o link atrás de um botão: registre `site_candidatura` vazio e anote "link externo atrás de botão" no `motivo`.
+
+Registre as vagas com `registrar_vagas`, em lotes de até 20: rejeitadas com `status="rejeitada"` e o código no `motivo`; aprovadas no filtro com `status="na_fila"`, `nota`, `descricao` e `site_candidatura` (o nome devolvido por `checar_site`, ou vazio).
+
+Pronto quando cada candidato tem linha no tracker (`registrar_vagas` sem `erros`) e cada rejeitada tem motivo. Vaga cuja descrição não abre é pulada e anotada, nunca avaliada só pelo título.
 
 ## 4. Ensaios
 
 Ordene as vagas `na_fila` (desta rodada e das anteriores) pelo ranking da rubrica. Das que passam na nota de corte, pegue as `ensaios_por_rodada` primeiras.
 
 - Fora da lista fechada: `atualizar_vaga(status="manual", motivo="site fora da lista fechada: <host>")`, e pegue a próxima.
+- Link externo atrás de botão: `atualizar_vaga(status="manual", motivo="link externo atrás de botão")`, e pegue a próxima. Não clique no botão: no modo extensão ele abre uma aba que o Playwright não controla.
 - Na lista fechada: faça o ensaio seguindo [formularios.md](formularios.md) e `sites/<site>.md`. Preencha página por página até a tela de envio, **sem clicar em Enviar**. Depois chame `salvar_ensaio` com todos os campos, na ordem em que apareceram. Feche a aba.
 
 Pronto quando cada vaga escolhida está `ensaiada` ou `manual`.
